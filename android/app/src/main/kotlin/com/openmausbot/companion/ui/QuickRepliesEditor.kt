@@ -161,6 +161,26 @@ fun QuickRepliesEditor(
     }
 }
 
+/**
+ * WLTW fork: "New prompt…" in a chat's / menu — the same form Settings uses,
+ * appended to the same phone-local list.
+ */
+@Composable
+fun NewSavedPromptDialog(
+    preferences: ChatPreferences,
+    onDismiss: () -> Unit,
+) {
+    val replies by preferences.quickReplies.collectAsState()
+    QuickReplyForm(
+        initial = remember { QuickReply(title = "", prompt = "", icon = QuickReply.ICON_CHOICES.first()) },
+        onDismiss = onDismiss,
+        onSave = { created ->
+            preferences.setQuickReplies(replies + created)
+            onDismiss()
+        },
+    )
+}
+
 @Composable
 private fun QuickReplyForm(
     initial: QuickReply,

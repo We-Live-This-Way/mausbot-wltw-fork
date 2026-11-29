@@ -374,7 +374,25 @@ data class BotTask(
      * still checks the clock, because a live stream never refreshes one.
      */
     val snoozedUntil: Double? = null,
+    /**
+     * WLTW fork: the thread's token usage as the computer recorded it
+     * (`tasks[].usage` on `/api/bots` and bot frames). Only `context` is read,
+     * for the composer's context meter. Absent on computers that do not send it.
+     */
+    val usage: TaskUsage? = null,
 )
+
+/** WLTW fork: the part of a thread's recorded usage the context meter reads. */
+@Serializable
+data class TaskUsage(val context: TaskContextUsage? = null)
+
+/**
+ * What the model's window held on the thread's latest model call ([tokens]) and
+ * the window's size ([window]) when the engine reported it. The same figures the
+ * desktop's "Context" meter shows.
+ */
+@Serializable
+data class TaskContextUsage(val tokens: Double? = null, val window: Double? = null)
 
 /** The time the thread list sorts and stamps by. */
 val BotTask.listStamp: Double

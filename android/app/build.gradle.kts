@@ -69,7 +69,8 @@ private val releaseKeystore: java.io.File? = when {
 // The one line to edit at a release. `versionCode` is derived from it below, so
 // there is no second number to bump and no way to build a new version under a
 // code the Play Store has already accepted.
-private val appVersionName = "1.0.0"
+// WLTW fork: 1.1.0 is the first We Live This Way build (token meter, saved prompts, no chip row).
+private val appVersionName = "1.1.0"
 
 // Play orders uploads by `versionCode` alone and refuses one it has already
 // seen, so the code has to rise whenever the name does — and rise in the
@@ -95,7 +96,10 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.openmausbot.companion"
+        // WLTW fork: its own package, so it installs beside the official
+        // OpenMausBot app (and its own signing key never collides with theirs).
+        applicationId = "com.welivethisway.mausbot"
+        versionNameSuffix = "-wltw"
         minSdk = 26
         targetSdk = 37
         versionCode = appVersionCode

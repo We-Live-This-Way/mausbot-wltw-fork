@@ -120,6 +120,9 @@ import com.openmausbot.companion.core.AttachmentPolicy
 import com.openmausbot.companion.core.Bot
 import com.openmausbot.companion.core.Chat
 import com.openmausbot.companion.core.ComposerMention
+import com.openmausbot.companion.core.ContextMeter
+import com.openmausbot.companion.core.ContextMeterReading
+import com.openmausbot.companion.core.QuickReply
 import com.openmausbot.companion.core.ComposerQuestion
 import com.openmausbot.companion.core.TypedAnswerResult
 import com.openmausbot.companion.core.MentionChoice
@@ -492,8 +495,19 @@ private fun LoadedChat(
     }
     var expandedTurns by remember(threadId) { mutableStateOf(emptySet<String>()) }
     var revealedTurnMessageId by remember(threadId) { mutableStateOf<String?>(null) }
-    val predictiveChips = remember(quickReplies) {
-        quickReplies.map { PredictiveChip(title = it.title, prompt = it.prompt, icon = it.icon) }
+    // WLTW fork: the suggestion-chip row is gone (too easy to hit by accident).
+    // The same phone-local list now lives in the / menu as saved prompts, which
+    // insert their text into the composer instead of sending it.
+    val predictiveChips = emptyList<PredictiveChip>()
+    var addingSavedPrompt by remember { mutableStateOf(false) }
+    // WLTW fork: the context meter above the composer — this thread's own
+    // report from the computer (tasks[].usage.context), dashes when absent.
+    val contextReading = remember(chat, threadId, rawTranscript) {
+        val tasks = when (chat) {
+            is Chat.BotChat -> chat.bot.tasks
+            is Chat.RoomChat -> chat.room.tasks
+        }
+        ContextMeter.reading(tasks, threadId, rawTranscript)
     }
     val streaming = state.streaming[threadId]
     val reasoning = state.reasoning[threadId]
@@ -1117,10 +1131,12 @@ private fun LoadedChat(
                     draft = draft,
                     busy = chat.busy,
                     pendingApproval = pendingApproval,
-                    hasQuickReplies = predictiveChips.isNotEmpty(),
+                    hasQuickReplies = false,
                     hasAttachments = attachments.isNotEmpty(),
                 ),
                 commands = commands,
+                savedPrompts = quickReplies,
+                contextReading = contextReading,
                 chips = predictiveChips,
                 plusOpen = showingPlus,
                 dictationListening = dictationListening,
@@ -1211,6 +1227,18 @@ private fun LoadedChat(
                     closeHud()
                 },
                 onSelectCommand = { selectCommand(it) },
+                onInsertSavedPrompt = { prompt ->
+                    if (!dictationLocked) {
+                        haptics.play(HapticCue.SELECT)
+                        composer.onTypedChange(prompt.prompt)
+                        publishFrom(composer)
+                        hudOpen = false
+                    }
+                },
+                onNewSavedPrompt = {
+                    haptics.play(HapticCue.SELECT)
+                    addingSavedPrompt = true
+                },
                 // A chip is the whole message, sent on the tap.
                 onSelectChip = { submit(it.prompt) },
             )
@@ -1227,6 +1255,13 @@ private fun LoadedChat(
                 showingPlus = false
                 onAction(it)
             },
+        )
+    }
+
+    if (addingSavedPrompt) {
+        NewSavedPromptDialog(
+            preferences = environment.chatPreferences,
+            onDismiss = { addingSavedPrompt = false },
         )
     }
 
@@ -1805,6 +1840,10 @@ private fun Composer(
     onToggleHud: () -> Unit,
     onCloseHud: () -> Unit,
     onSelectCommand: (SlashCommand) -> Unit,
+    savedPrompts: List<QuickReply>,
+    onInsertSavedPrompt: (QuickReply) -> Unit,
+    onNewSavedPrompt: () -> Unit,
+    contextReading: ContextMeterReading,
     chips: List<PredictiveChip>,
     onSelectChip: (PredictiveChip) -> Unit,
     attachments: List<PendingMessageAttachment>,
@@ -1939,12 +1978,16 @@ private fun Composer(
                 draft = draft,
                 onSelect = onSelectCommand,
                 onClose = onCloseHud,
+                savedPrompts = savedPrompts,
+                onInsertSavedPrompt = onInsertSavedPrompt,
+                onNewSavedPrompt = onNewSavedPrompt,
             )
 
             ComposerAccessory.CHIPS -> PredictiveChipsRow(chips = chips, onSelect = onSelectChip)
 
             ComposerAccessory.NONE -> Unit
         }
+        ContextMeterStrip(reading = contextReading)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

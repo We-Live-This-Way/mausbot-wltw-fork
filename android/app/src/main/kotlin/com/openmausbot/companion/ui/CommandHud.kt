@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.openmausbot.companion.core.QuickReply
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -63,8 +65,12 @@ fun CommandSkillHud(
     onSelect: (SlashCommand) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    savedPrompts: List<QuickReply> = emptyList(),
+    onInsertSavedPrompt: (QuickReply) -> Unit = {},
+    onNewSavedPrompt: (() -> Unit)? = null,
 ) {
     val visible = remember(commands, draft) { SlashCommands.matching(commands, draft) }
+    val prompts = remember(savedPrompts, draft) { SavedPrompts.matching(savedPrompts, draft) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -109,8 +115,94 @@ fun CommandSkillHud(
                 CommandCard(command = command, onSelect = { onSelect(command) })
             }
         }
+
+        // WLTW fork: the person's own saved prompts. A tap puts the words in
+        // the message box to edit or send — it never sends on its own.
+        if (onNewSavedPrompt != null || prompts.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.wltw_saved_prompts_header),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = secondaryTint,
+                modifier = Modifier.padding(start = 14.dp, top = 4.dp),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = SAVED_PROMPTS_MAX_HEIGHT)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                prompts.forEach { prompt ->
+                    SavedPromptRow(prompt = prompt, onSelect = { onInsertSavedPrompt(prompt) })
+                }
+                if (onNewSavedPrompt != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button, onClick = onNewSavedPrompt)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wltw_new_saved_prompt),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun SavedPromptRow(prompt: QuickReply, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clickable(role = Role.Button, onClick = onSelect)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(quickReplyGlyph(prompt.icon), fontSize = 14.sp, color = secondaryTint)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = prompt.title,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = prompt.prompt,
+                fontSize = 11.sp,
+                color = secondaryTint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** WLTW fork: which saved prompts the / menu lists for a draft. */
+object SavedPrompts {
+    /** Like [SlashCommands.matching]: what follows the `/` filters title and text; a lone `/` lists all. */
+    fun matching(prompts: List<QuickReply>, draft: String): List<QuickReply> {
+        if (!draft.startsWith("/") || draft.length <= 1) return prompts
+        val query = draft.drop(1).lowercase()
+        return prompts.filter { it.title.lowercase().contains(query) || it.prompt.lowercase().contains(query) }
+    }
+}
+
+private val SAVED_PROMPTS_MAX_HEIGHT = 220.dp
 
 @Composable
 private fun CommandCard(command: SlashCommand, onSelect: () -> Unit) {

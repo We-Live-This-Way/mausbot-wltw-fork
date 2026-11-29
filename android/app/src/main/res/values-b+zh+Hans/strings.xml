@@ -909,4 +909,6 @@
     <string name="mobile_1_minute_62957ecf">1 分钟</string>
     <string name="mobile_minutes_count">%1$d 分钟</string>
     <string name="mobile_chief_of_staff_ab970bed">幕僚长</string>
+    <string name="wltw_saved_prompts_header">已保存的提示</string>
+    <string name="wltw_new_saved_prompt">+ 新建提示…</string>
 </resources>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">MausBot</string>
+    <!-- WLTW fork: the launcher and system label, so it is told apart from the official app. -->
+    <string name="wltw_launcher_name" translatable="false">MausBot (WLTW)</string>
+    <string name="wltw_saved_prompts_header">SAVED PROMPTS</string>
+    <string name="wltw_new_saved_prompt">+ New prompt…</string>
     <string name="notification_channel_blocking">Approvals and questions</string>
     <string name="notification_channel_blocking_desc">Time-sensitive prompts that need an answer</string>
     <string name="notification_channel_done">Bot messages</string>
@@ -103,9 +107,9 @@
     <string name="mobile_edit_5301648d">Edit</string>
     <string name="mobile_edit_address_31fe67f4">Edit address</string>
     <string name="mobile_edit_and_retry_f683a3c2">Edit and retry</string>
-    <string name="mobile_edit_quick_reply_57e333e3">Edit quick reply</string>
+    <string name="mobile_edit_quick_reply_57e333e3">Edit saved prompt</string>
     <string name="mobile_edit_routine_6e36897b">Edit routine</string>
-    <string name="mobile_edit_reorder_or_remove_the_prompts_1044e38d">Edit, reorder, or remove the prompts shown above an empty composer.</string>
+    <string name="mobile_edit_reorder_or_remove_the_prompts_1044e38d">Edit, reorder, or remove your saved prompts. Type / in any chat to insert one.</string>
     <string name="mobile_every_x_minutes_000b5c3a">Every X minutes</string>
     <string name="mobile_expand_9869e506">Expand</string>
     <string name="mobile_expanded_6d170474">Expanded</string>
@@ -135,7 +139,7 @@
     <string name="mobile_name_709a2322">Name</string>
     <string name="mobile_new_bot_66d3c052">New bot</string>
     <string name="mobile_new_group_f9850c0b">New group</string>
-    <string name="mobile_new_quick_reply_c5c6238d">New quick reply</string>
+    <string name="mobile_new_quick_reply_c5c6238d">New saved prompt</string>
     <string name="mobile_new_routine_32809dc6">New routine</string>
     <string name="mobile_calendar_open">Routine calendar</string>
     <string name="mobile_calendar_empty_title">Nothing scheduled</string>
@@ -196,7 +200,7 @@
     <string name="mobile_prompt_a817d7eb">Prompt</string>
     <string name="mobile_provider_7ceee3f3">Provider</string>
     <string name="mobile_queued_6a599877">Queued</string>
-    <string name="mobile_quick_replies_c14223c4">Quick replies</string>
+    <string name="mobile_quick_replies_c14223c4">Saved prompts</string>
     <string name="mobile_reading_shared_content_61a0de26">Reading shared content</string>
     <string name="mobile_reasoning_effort_cd32c0f5">Reasoning effort</string>
     <string name="mobile_refresh_56e3badc">Refresh</string>
@@ -209,7 +213,7 @@
     <string name="mobile_rename_thread">Rename thread</string>
     <string name="mobile_requesting_camera_access_30e104c0">Requesting camera access…</string>
     <string name="mobile_reset_44c57abd">Reset</string>
-    <string name="mobile_reset_quick_replies_4d3d1256">Reset quick replies?</string>
+    <string name="mobile_reset_quick_replies_4d3d1256">Reset saved prompts?</string>
     <string name="mobile_respond_when_a_bot_needs_you_96973325">Respond when a bot needs you</string>
     <string name="mobile_resume_b3bd0b5a">Resume</string>
     <string name="mobile_retry_9f5cd8a2">Retry</string>
@@ -255,7 +259,7 @@
     <string name="mobile_submit_answer_bf80bc31">Submit answer</string>
     <string name="mobile_submit_answers_988c4130">Submit answers</string>
     <string name="mobile_tap_to_preview_fa5ce0ea">Tap to preview</string>
-    <string name="mobile_the_chip_row_is_hidden_while_this__209bd34b">The chip row is hidden while this list is empty.</string>
+    <string name="mobile_the_chip_row_is_hidden_while_this__209bd34b">No saved prompts yet. Add one here or from the / menu in any chat.</string>
     <string name="mobile_thinking_a60d9c9c">Thinking…</string>
     <string name="mobile_this_conversation_will_be_deleted__af9201c8">This conversation will be deleted. Generated files are kept.</string>
     <string name="mobile_this_creates_a_new_version_and_con_9a5d779d">This creates a new version and continues from there.</string>
@@ -263,7 +267,7 @@
     <string name="mobile_this_phone_was_unpaired_09273604">This phone was unpaired</string>
     <string name="mobile_this_removes_the_saved_connection__54db6818">This removes the saved connection from this phone only.</string>
     <string name="mobile_this_removes_the_saved_connection__45c7d71e">This removes the saved connection from this phone only. Another saved computer will stay available.</string>
-    <string name="mobile_this_restores_the_four_chips_the_a_ca291a72">This restores the four chips the app came with and discards your own.</string>
+    <string name="mobile_this_restores_the_four_chips_the_a_ca291a72">This restores the four prompts the app came with and discards your own.</string>
     <string name="mobile_thought_process_1756ad28">Thought Process</string>
     <string name="mobile_threads_bb12e8aa">Threads</string>
     <string name="mobile_threads_routines_65d7efcd">Threads &amp; Routines</string>
