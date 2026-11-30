@@ -1,3 +1,15 @@
+> **We Live This Way fork of [OpenMausBot](https://github.com/milind-soni/OpenMausBot)** by the OpenMausBot authors (Apache 2.0, see [LICENSING.md](LICENSING.md)). Not affiliated with the OpenMausBot project. This `main` branch tracks upstream unchanged; our changes are in the Android app on the [`forge/token-meter`](https://github.com/We-Live-This-Way/mausbot-wltw-fork/tree/forge/token-meter) branch.
+>
+> ## Download & install (We Live This Way fork)
+>
+> **[⬇️ MausBot (WLTW) for Android — latest release](https://github.com/We-Live-This-Way/mausbot-wltw-fork/releases/latest)** · direct APK: [`mausbot-wltw-1.1.0-10100.apk`](https://github.com/We-Live-This-Way/mausbot-wltw-fork/releases/download/wltw-2026.11.29/mausbot-wltw-1.1.0-10100.apk)
+>
+> 1. Open the link on your phone, allow installs from your browser, and install.
+> 2. It installs **next to** the official app (package `com.welivethisway.mausbot`, launcher name "MausBot (WLTW)").
+> 3. Pair it with your computer the usual way (QR scanner or manual address).
+>
+> What it adds: a context meter strip above the message box (orange from 75%, red from 90%), saved prompts in the `/` menu, and no suggestion-chip row. For the desktop app, use the official [OpenMausBot downloads](https://www.openmausbot.com/download).
+
 <div align="center">
 
 # OpenMausBot
