@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,18 +27,27 @@ import com.openmausbot.companion.core.QuickReply
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +78,8 @@ fun CommandSkillHud(
     savedPrompts: List<QuickReply> = emptyList(),
     onInsertSavedPrompt: (QuickReply) -> Unit = {},
     onNewSavedPrompt: (() -> Unit)? = null,
+    onEditSavedPrompt: (QuickReply) -> Unit = {},
+    onDeleteSavedPrompt: (QuickReply) -> Unit = {},
 ) {
     val visible = remember(commands, draft) { SlashCommands.matching(commands, draft) }
     val prompts = remember(savedPrompts, draft) { SavedPrompts.matching(savedPrompts, draft) }
@@ -135,7 +147,12 @@ fun CommandSkillHud(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 prompts.forEach { prompt ->
-                    SavedPromptRow(prompt = prompt, onSelect = { onInsertSavedPrompt(prompt) })
+                    SavedPromptRow(
+                        prompt = prompt,
+                        onSelect = { onInsertSavedPrompt(prompt) },
+                        onEdit = { onEditSavedPrompt(prompt) },
+                        onDelete = { onDeleteSavedPrompt(prompt) },
+                    )
                 }
                 if (onNewSavedPrompt != null) {
                     Row(
@@ -161,44 +178,113 @@ fun CommandSkillHud(
 }
 
 @Composable
-private fun SavedPromptRow(prompt: QuickReply, onSelect: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(role = Role.Button, onClick = onSelect)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(quickReplyGlyph(prompt.icon), fontSize = 14.sp, color = secondaryTint)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = prompt.title,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+private fun SavedPromptRow(
+    prompt: QuickReply,
+    onSelect: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val actionsLabel = stringResource(R.string.wltw_saved_prompt_actions)
+    val editLabel = stringResource(R.string.mobile_edit_5301648d)
+    val deleteLabel = stringResource(R.string.mobile_delete_f6fdbe48)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onSelect,
+                    onLongClickLabel = actionsLabel,
+                    onLongClick = { menuOpen = true },
+                )
+                .semantics {
+                    customActions = listOf(
+                        CustomAccessibilityAction(editLabel) {
+                            onEdit()
+                            true
+                        },
+                        CustomAccessibilityAction(deleteLabel) {
+                            onDelete()
+                            true
+                        },
+                    )
+                }
+                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(quickReplyGlyph(prompt.icon), fontSize = 14.sp, color = secondaryTint)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = prompt.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = prompt.prompt,
+                    fontSize = 11.sp,
+                    color = secondaryTint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TouchTarget(
+                onClick = { menuOpen = true },
+                size = 40.dp,
+                contentDescription = actionsLabel,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = null,
+                    tint = secondaryTint,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(editLabel) },
+                onClick = {
+                    menuOpen = false
+                    onEdit()
+                },
             )
-            Text(
-                text = prompt.prompt,
-                fontSize = 11.sp,
-                color = secondaryTint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            DropdownMenuItem(
+                text = { Text(deleteLabel) },
+                onClick = {
+                    menuOpen = false
+                    onDelete()
+                },
             )
         }
     }
 }
 
-/** WLTW fork: which saved prompts the / menu lists for a draft. */
+/** WLTW fork: which saved prompts the / menu lists for a draft, and how the list is edited. */
 object SavedPrompts {
     /** Like [SlashCommands.matching]: what follows the `/` filters title and text; a lone `/` lists all. */
     fun matching(prompts: List<QuickReply>, draft: String): List<QuickReply> {
         if (!draft.startsWith("/") || draft.length <= 1) return prompts
         val query = draft.drop(1).lowercase()
         return prompts.filter { it.title.lowercase().contains(query) || it.prompt.lowercase().contains(query) }
+    }
+
+    /** Drop the prompt with this id. An unknown id leaves the list unchanged. */
+    fun remove(prompts: List<QuickReply>, id: String): List<QuickReply> =
+        prompts.filterNot { it.id == id }
+
+    /**
+     * Replace the prompt that shares [updated]'s id, keeping its place in the
+     * list. An unknown id leaves the list unchanged.
+     */
+    fun replace(prompts: List<QuickReply>, updated: QuickReply): List<QuickReply> {
+        if (prompts.none { it.id == updated.id }) return prompts
+        return prompts.map { if (it.id == updated.id) updated else it }
     }
 }
 

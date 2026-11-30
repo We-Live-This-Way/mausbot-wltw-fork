@@ -17,13 +17,14 @@ or endorsed by OpenMausBot. Phone layout only.
    Logic: `core/.../ContextMeter.kt`; UI: `app/.../ui/ContextMeterStrip.kt`.
 2. **Saved prompts in the / menu.** Typing `/` (or tapping the / button) lists
    your saved prompts under the commands; tapping one puts its text in the
-   message box (it does not send). `+ New prompt…` adds one. Edit, reorder or
-   delete them in Settings → Saved prompts. Stored only on the phone (the
-   existing quick-replies store, renamed).
+   message box (it does not send). `+ New prompt…` adds one. Long-press a
+   saved prompt (or tap the ⋮) to edit or delete it; delete asks first.
+   You can also edit, reorder or delete them in Settings → Saved prompts.
+   Stored only on the phone (the existing quick-replies store, renamed).
 3. **No suggestion-chip row** above the message box.
 
 Also: application ID `com.welivethisway.mausbot`, launcher name
-"MausBot (WLTW)", version `1.1.0-wltw`, so it installs beside the official app.
+"MausBot (WLTW)", version `1.1.1-wltw`, so it installs beside the official app.
 
 ## Build
 

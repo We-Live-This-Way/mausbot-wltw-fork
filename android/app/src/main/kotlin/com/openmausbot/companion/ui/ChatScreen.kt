@@ -500,6 +500,8 @@ private fun LoadedChat(
     // insert their text into the composer instead of sending it.
     val predictiveChips = emptyList<PredictiveChip>()
     var addingSavedPrompt by remember { mutableStateOf(false) }
+    var editingSavedPrompt by remember { mutableStateOf<QuickReply?>(null) }
+    var deletingSavedPrompt by remember { mutableStateOf<QuickReply?>(null) }
     // WLTW fork: the context meter above the composer — this thread's own
     // report from the computer (tasks[].usage.context), dashes when absent.
     val contextReading = remember(chat, threadId, rawTranscript) {
@@ -1239,6 +1241,14 @@ private fun LoadedChat(
                     haptics.play(HapticCue.SELECT)
                     addingSavedPrompt = true
                 },
+                onEditSavedPrompt = { prompt ->
+                    haptics.play(HapticCue.SELECT)
+                    editingSavedPrompt = prompt
+                },
+                onDeleteSavedPrompt = { prompt ->
+                    haptics.play(HapticCue.SELECT)
+                    deletingSavedPrompt = prompt
+                },
                 // A chip is the whole message, sent on the tap.
                 onSelectChip = { submit(it.prompt) },
             )
@@ -1262,6 +1272,20 @@ private fun LoadedChat(
         NewSavedPromptDialog(
             preferences = environment.chatPreferences,
             onDismiss = { addingSavedPrompt = false },
+        )
+    }
+    editingSavedPrompt?.let { prompt ->
+        EditSavedPromptDialog(
+            preferences = environment.chatPreferences,
+            prompt = prompt,
+            onDismiss = { editingSavedPrompt = null },
+        )
+    }
+    deletingSavedPrompt?.let { prompt ->
+        DeleteSavedPromptDialog(
+            preferences = environment.chatPreferences,
+            prompt = prompt,
+            onDismiss = { deletingSavedPrompt = null },
         )
     }
 
@@ -1843,6 +1867,8 @@ private fun Composer(
     savedPrompts: List<QuickReply>,
     onInsertSavedPrompt: (QuickReply) -> Unit,
     onNewSavedPrompt: () -> Unit,
+    onEditSavedPrompt: (QuickReply) -> Unit,
+    onDeleteSavedPrompt: (QuickReply) -> Unit,
     contextReading: ContextMeterReading,
     chips: List<PredictiveChip>,
     onSelectChip: (PredictiveChip) -> Unit,
@@ -1981,6 +2007,8 @@ private fun Composer(
                 savedPrompts = savedPrompts,
                 onInsertSavedPrompt = onInsertSavedPrompt,
                 onNewSavedPrompt = onNewSavedPrompt,
+                onEditSavedPrompt = onEditSavedPrompt,
+                onDeleteSavedPrompt = onDeleteSavedPrompt,
             )
 
             ComposerAccessory.CHIPS -> PredictiveChipsRow(chips = chips, onSelect = onSelectChip)

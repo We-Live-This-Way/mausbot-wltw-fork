@@ -911,4 +911,7 @@
     <string name="mobile_chief_of_staff_ab970bed">幕僚長</string>
     <string name="wltw_saved_prompts_header">已儲存的提示</string>
     <string name="wltw_new_saved_prompt">+ 新增提示…</string>
+    <string name="wltw_saved_prompt_actions">編輯或刪除此已儲存的提示</string>
+    <string name="wltw_delete_saved_prompt_title">刪除「%1$s」？</string>
+    <string name="wltw_delete_saved_prompt_body">這會從本機的 / 選單中移除它。此操作無法復原。</string>
 </resources>

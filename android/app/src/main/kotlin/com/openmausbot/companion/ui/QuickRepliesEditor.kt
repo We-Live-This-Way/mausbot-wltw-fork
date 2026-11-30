@@ -181,6 +181,56 @@ fun NewSavedPromptDialog(
     )
 }
 
+/**
+ * WLTW fork: edit a saved prompt from the / menu — the same form used to
+ * create one, prefilled, writing back to the same phone-local list.
+ */
+@Composable
+fun EditSavedPromptDialog(
+    preferences: ChatPreferences,
+    prompt: QuickReply,
+    onDismiss: () -> Unit,
+) {
+    val replies by preferences.quickReplies.collectAsState()
+    QuickReplyForm(
+        initial = prompt,
+        onDismiss = onDismiss,
+        onSave = { updated ->
+            preferences.setQuickReplies(SavedPrompts.replace(replies, updated))
+            onDismiss()
+        },
+    )
+}
+
+/** WLTW fork: confirm before removing a saved prompt from the / menu. */
+@Composable
+fun DeleteSavedPromptDialog(
+    preferences: ChatPreferences,
+    prompt: QuickReply,
+    onDismiss: () -> Unit,
+) {
+    val replies by preferences.quickReplies.collectAsState()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.wltw_delete_saved_prompt_title, prompt.title)) },
+        text = { Text(stringResource(R.string.wltw_delete_saved_prompt_body)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    preferences.setQuickReplies(SavedPrompts.remove(replies, prompt.id))
+                    onDismiss()
+                },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+            ) { Text(stringResource(R.string.mobile_delete_f6fdbe48)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_cancel_77dfd213)) }
+        },
+    )
+}
+
 @Composable
 private fun QuickReplyForm(
     initial: QuickReply,

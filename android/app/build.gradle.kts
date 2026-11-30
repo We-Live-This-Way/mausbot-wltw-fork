@@ -69,8 +69,9 @@ private val releaseKeystore: java.io.File? = when {
 // The one line to edit at a release. `versionCode` is derived from it below, so
 // there is no second number to bump and no way to build a new version under a
 // code the Play Store has already accepted.
-// WLTW fork: 1.1.0 is the first We Live This Way build (token meter, saved prompts, no chip row).
-private val appVersionName = "1.1.0"
+// WLTW fork: 1.1.0 was the first We Live This Way build (token meter, saved
+// prompts, no chip row). 1.1.1 adds edit and delete from the / menu.
+private val appVersionName = "1.1.1"
 
 // Play orders uploads by `versionCode` alone and refuses one it has already
 // seen, so the code has to rise whenever the name does — and rise in the

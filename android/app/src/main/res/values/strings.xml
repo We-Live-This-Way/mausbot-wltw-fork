@@ -5,6 +5,9 @@
     <string name="wltw_launcher_name" translatable="false">MausBot (WLTW)</string>
     <string name="wltw_saved_prompts_header">SAVED PROMPTS</string>
     <string name="wltw_new_saved_prompt">+ New prompt…</string>
+    <string name="wltw_saved_prompt_actions">Edit or delete this saved prompt</string>
+    <string name="wltw_delete_saved_prompt_title">Delete “%1$s”?</string>
+    <string name="wltw_delete_saved_prompt_body">This removes it from the / menu on this phone. It can’t be undone.</string>
     <string name="notification_channel_blocking">Approvals and questions</string>
     <string name="notification_channel_blocking_desc">Time-sensitive prompts that need an answer</string>
     <string name="notification_channel_done">Bot messages</string>
